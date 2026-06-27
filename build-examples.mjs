@@ -1,15 +1,16 @@
 // Regenerate the embedded example cards in index.html.
 //
 // Reads art/examples.source.json (ported from domainellipticlanguage.com) and:
-//   1. Rewrites each "Art URL:" line to a clean `art/<file>` token and embeds a
-//      resized webp data URI for it (#art-data) — the editor stays readable and
-//      the page has no cross-origin dependency for card art.
+//   1. Resizes each "Art URL:" image to a web-friendly art/<file>.webp and
+//      rewrites the source token to point at it — the page fetches real files
+//      (same-origin) instead of carrying giant base64 blobs.
 //   2. Pre-renders each example to a small thumbnail with the Node renderer and
-//      embeds it (#thumbs-data), so the gallery shows finished cards instantly
-//      instead of rendering them live in the browser.
+//      writes it to thumbs/<id>.webp, so the gallery shows finished cards
+//      instantly instead of rendering them live in the browser.
+//   3. Injects the example list (#examples-data) into index.html.
 //
 // Run: node build-examples.mjs
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -45,59 +46,57 @@ const THUMB_QUALITY = 72;
 
 const source = JSON.parse(await readFile(join(HERE, 'art', 'examples.source.json'), 'utf8'));
 
-async function dataUri(localName) {
+await mkdir(join(HERE, 'thumbs'), { recursive: true });
+
+// Resize an original art image to a web-friendly webp next to it (e.g.
+// art/crucible-art.png -> art/crucible-art.webp) and return the page-relative token.
+async function writeArt(localName) {
+  const token = `art/${localName.replace(/\.\w+$/, '.webp')}`;
   const buf = await sharp(join(HERE, 'art', localName))
     .resize({ width: ART_WIDTH, withoutEnlargement: true })
     .webp({ quality: ART_QUALITY })
     .toBuffer();
-  return `data:image/webp;base64,${buf.toString('base64')}`;
+  await writeFile(join(HERE, token), buf);
+  return token;
 }
 
 const ART_LINE = /^Art URL:\s*(.+)$/gm;
 
-// Pre-render a card's front face to a small embedded webp thumbnail. Points the
-// art at the local files and renders with the Node engine (trusted, so local
+// Pre-render a card's front face to a small thumbnail at thumbs/<id>.webp. Points
+// the art at the local files and renders with the Node engine (trusted, so local
 // paths are allowed).
-async function renderThumb(text) {
+async function writeThumb(id, text) {
   const renderText = text.replace(ART_LINE, (m, url) => `Art URL: ${join(HERE, 'art', url.trim().split('/').pop())}`);
   const res = await renderCard(renderText, { quality: 'medium', format: 'webp', allowUnsafeArtUrls: true });
   const buf = await sharp(Buffer.from(res.frontFace))
     .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
     .webp({ quality: THUMB_QUALITY })
     .toBuffer();
-  return `data:image/webp;base64,${buf.toString('base64')}`;
+  await writeFile(join(HERE, 'thumbs', `${id}.webp`), buf);
 }
 
-// The editor shows a clean `art/<file>` token; the app swaps it for the matching
-// data URI (artMap) only at render time. Keeps the page self-contained without
-// dumping a giant base64 blob into the visible card text.
+// The editor shows a clean art/<file>.webp token; the renderer fetches that real
+// file directly. Keeps the page text readable and free of base64 blobs.
 const examples = [];
-const artMap = {};
-const thumbs = {};
+const writtenArt = new Set();
 for (const ex of source.examples) {
-  thumbs[ex.id] = await renderThumb(ex.text);
+  await writeThumb(ex.id, ex.text);
   let text = ex.text;
   const bases = [...text.matchAll(ART_LINE)].map((m) => m[1].trim().split('/').pop());
   for (const base of bases) {
-    const token = `art/${base}`;
-    if (!artMap[token]) artMap[token] = await dataUri(base);
+    let token = `art/${base.replace(/\.\w+$/, '.webp')}`;
+    if (!writtenArt.has(token)) {
+      token = await writeArt(base);
+      writtenArt.add(token);
+    }
     text = text.replace(new RegExp(`^Art URL:.*${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*$`, 'm'), `Art URL: ${token}`);
   }
   examples.push({ id: ex.id, title: ex.title, blurb: ex.blurb, text });
-  console.log(`rendered thumb + tokenized ${bases.length} art image(s) for ${ex.id}`);
+  console.log(`wrote thumb + ${bases.length} art image(s) for ${ex.id}`);
 }
 
 const htmlPath = join(HERE, 'index.html');
 let html = await readFile(htmlPath, 'utf8');
-
-// Ensure the art-data / thumbs-data blocks exist (older index.html may predate
-// them); add them next to examples-data if missing.
-const anchor = '<script type="application/json" id="examples-data">';
-for (const id of ['art-data', 'thumbs-data']) {
-  if (!html.includes(`id="${id}"`)) {
-    html = html.replace(anchor, `<script type="application/json" id="${id}">{}</script>\n    ${anchor}`);
-  }
-}
 
 function inject(id, payload) {
   const open = `<script type="application/json" id="${id}">`;
@@ -109,10 +108,6 @@ function inject(id, payload) {
   html = html.slice(0, from) + payload + html.slice(end);
 }
 inject('examples-data', JSON.stringify(examples));
-inject('art-data', JSON.stringify(artMap));
-inject('thumbs-data', JSON.stringify(thumbs));
 await writeFile(htmlPath, html);
 
-const artKb = (Buffer.byteLength(JSON.stringify(artMap)) / 1024).toFixed(0);
-const thumbKb = (Buffer.byteLength(JSON.stringify(thumbs)) / 1024).toFixed(0);
-console.log(`\ninjected ${examples.length} examples + ${Object.keys(artMap).length} embedded art (${artKb} KB) + ${Object.keys(thumbs).length} pre-rendered thumbnails (${thumbKb} KB) into index.html`);
+console.log(`\ninjected ${examples.length} examples + wrote ${writtenArt.size} art webp(s) + ${examples.length} thumbnail(s) to disk`);
