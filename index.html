@@ -391,15 +391,29 @@
         flex: 1;
         min-width: 0;
       }
+      .adv-upload-wrap {
+        display: flex;
+      }
       .adv-upload {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         background: #1f1a10;
         color: var(--gold);
-        border: 1px solid var(--gold);
+        border: 1px solid var(--gold-dim);
         border-radius: 6px;
-        padding: 0 12px;
+        padding: 0 14px;
         cursor: pointer;
+        font-family: inherit;
         font-size: 0.85em;
+        font-weight: 500;
         white-space: nowrap;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+      .adv-upload:hover {
+        background: #2a2212;
+        border-color: var(--gold);
+        color: var(--gold-bright);
       }
       .pg-loading {
         padding: 64px 16px;
@@ -723,6 +737,10 @@
         return (
           <span className="adv-upload-wrap">
             <button type="button" className="adv-upload" onClick={() => ref.current && ref.current.click()}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 16V4M6 10l6-6 6 6" />
+                <path d="M4 20h16" />
+              </svg>
               Upload
             </button>
             <input
