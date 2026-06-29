@@ -14,7 +14,7 @@
 
     <!--
       Self-contained MTG Crucible playground.
-      - The renderer + React component come from esm.sh (mtg-crucible@0.4.7).
+      - The renderer + React component come from esm.sh (mtg-crucible@0.4.8).
       - Rendering runs 100% client-side (no server). Frame/symbol/font assets are
         fetched on demand from unpkg (jsDelivr 403s on this ~190MB package).
       - Example card art (art/*.webp) and gallery thumbnails (thumbs/*.webp) are
@@ -28,9 +28,9 @@
           "react-dom": "https://esm.sh/react-dom@18.3.1",
           "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
           "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
-          "mtg-crucible": "https://esm.sh/mtg-crucible@0.4.7?external=react,react-dom",
-          "mtg-crucible/react": "https://esm.sh/mtg-crucible@0.4.7/react?external=react,react-dom",
-          "mtg-crucible/parser": "https://esm.sh/mtg-crucible@0.4.7/parser"
+          "mtg-crucible": "https://esm.sh/mtg-crucible@0.4.8?external=react,react-dom",
+          "mtg-crucible/react": "https://esm.sh/mtg-crucible@0.4.8/react?external=react,react-dom",
+          "mtg-crucible/parser": "https://esm.sh/mtg-crucible@0.4.8/parser"
         }
       }
     </script>
@@ -1246,14 +1246,9 @@
               <div>
                 <h1>MTG Crucible Playground</h1>
                 <p>
-                  Render custom <em>Magic: The Gathering</em> cards entirely in your browser, powered by{' '}
-                  <a href="https://www.npmjs.com/package/mtg-crucible" target="_blank" rel="noopener">mtg-crucible</a>.
-                  Edit with the structured UI, the plaintext format, or raw JSON — the card re-renders live.
-                </p>
-                <p className="pg-header-links">
-                  <a href="https://github.com/domainellipticlanguage/mtg-crucible" target="_blank" rel="noopener">
-                    GitHub ↗
-                  </a>
+                  Render custom <em>Magic: The Gathering</em> cards entirely in your browser, powered by the {' '}
+                  <a href="https://www.npmjs.com/package/mtg-crucible" target="_blank" rel="noopener">mtg-crucible</a> npm package.
+                  Edit with the structured UI, the plaintext format, or raw JSON.
                 </p>
               </div>
             </header>
