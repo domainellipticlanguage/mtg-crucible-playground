@@ -1,12 +1,14 @@
 # MTG Crucible Playground
 
-A small static page (`index.html` plus example art in `art/` and thumbnails in
-`thumbs/`) that renders custom Magic: The Gathering cards entirely in your browser,
-using the [mtg-crucible](https://www.npmjs.com/package/mtg-crucible) browser build
-(v0.4.1+). No build step, no install — just serve the folder.
+A small static page (`index.html`, the example cards in `examples.json`, their art
+in `art/`, and gallery thumbnails in `thumbs/`) that renders custom Magic: The
+Gathering cards entirely in your browser, using the
+[mtg-crucible](https://www.npmjs.com/package/mtg-crucible) browser build (v0.4.1+).
+No build step, no install — just serve the folder.
 
 Edit a card three ways — a structured **Advanced UI**, the **plaintext** card format,
-or raw **JSON** — and it re-renders live via the `MtgCard` React component.
+or raw **JSON** — and it re-renders live via the `MtgCard` React component. Download
+the rendered card as a PNG with the button under the preview.
 
 ## Run it
 
@@ -29,7 +31,8 @@ Everything is fetched from CDNs at runtime — nothing is bundled:
 |---|---|---|
 | Library + React component (`renderCard`, `toDisplayCard`, `MtgCard`) | **esm.sh** | Serves the package's `browser` export as native ES modules and rewrites bare imports. A plain file CDN can't do this. |
 | Frame / mask / symbol / font assets (~190 MB) | **jsDelivr** (`/gh/...@0.4.1`) | A real CDN that tolerates a burst of requests and sends CORS headers. jsDelivr's *npm* mirror 403s this package (>150 MB), so we point at the GitHub repo tag instead. |
-| Example card art | resized webp files in `art/*.webp`, served alongside the page | Same-origin, no CDN; the editor shows a short `art/<file>.webp` token. |
+| Example cards | `examples.json`, fetched at runtime | Each entry is `{ id, title, blurb, card }` where `card` is a structured CardData object — easy to hand-edit, no embedded blob in `index.html`. |
+| Example card art | resized webp files in `art/*.webp`, served alongside the page | Same-origin, no CDN; cards reference a short `art/<file>.webp` path. |
 | Example thumbnails | pre-rendered webp files in `thumbs/*.webp` | The gallery shows finished cards instantly without rendering on load. |
 | React / ReactDOM | **esm.sh**, pinned via the import map | The `MtgCard` preview component needs React. |
 
@@ -51,10 +54,13 @@ needs (then HTTP-cached). Uploaded images and typed card data never leave the br
 
 ## Examples
 
-Five advanced-frame example cards ship with the page. Their thumbnails are
-pre-rendered to `thumbs/*.webp`, so the gallery shows finished cards instantly.
-Click one to load it into the editor, where the art appears as a short
-`art/<file>.webp` token pointing at the matching file in `art/`.
+The example cards live in **`examples.json`** — an array of `{ id, title, blurb,
+card }`, where `card` is a structured CardData object (the same shape the editor's
+JSON tab shows). The page fetches it on load and the gallery shows each card's
+pre-rendered `thumbs/<id>.webp`. Click one to load it into the editor.
+
+To **add or edit an example**: edit `examples.json` (point `card.artUrl` at an
+`art/<file>.webp`), then regenerate its thumbnail (see below).
 
 ## Image upload
 
@@ -62,21 +68,32 @@ In the Advanced UI, the **Upload** button next to the Art URL field reads a loca
 image with `FileReader` and uses it directly as the card art. It's a `data:` URL —
 it never leaves your browser and needs no server.
 
-## Regenerating the examples
+## Downloading a card
 
-Source art lives in `art/`; `art/examples.source.json` holds the card definitions
-(ported from domainellipticlanguage.com). To rebuild after changing either:
+The **Download PNG** button under the preview saves the rendered card exactly as
+shown (a medium-quality PNG, same as right-click → "Save image as"). Double-faced
+cards download both faces.
+
+## Regenerating thumbnails
+
+After editing `examples.json`, rebuild the gallery thumbnails:
 
 ```bash
-node build-examples.mjs
+node regen-thumbnails.mjs
 ```
 
-It resizes each art image to `art/<file>.webp`, pre-renders each card's thumbnail
-to `thumbs/<id>.webp`, and injects the example list into `index.html` (the
-`#examples-data` block). It borrows `sharp` from the sibling
-`domainellipticlanguage.com` project if it isn't installed here.
+It renders each card's front face with the Node renderer and writes a resized
+`thumbs/<id>.webp`. It resolves the renderer from a local `mtg-crucible` install
+(falling back to the sibling `../mtg-crucible/dist`) and borrows `sharp` from the
+sibling `domainellipticlanguage.com` project if it isn't installed here. These are
+dev-only dependencies — the served page never uses them.
+
+New art: drop a web-sized `art/<file>.webp` in `art/` and reference it from the
+card's `artUrl`.
 
 ## Upgrading mtg-crucible
 
-Bump the version in `index.html` in two spots: the import-map entries
-(`esm.sh/mtg-crucible@…`) and the `setAssetBaseUrl(...@0.4.1...)` call.
+Bump the version in `index.html`: the three import-map entries
+(`esm.sh/mtg-crucible@…`) and the version in the header comment. esm.sh builds this
+large package on demand, so a brand-new release may 404 there for a little while
+after it lands on npm.

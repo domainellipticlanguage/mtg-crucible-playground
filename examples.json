@@ -1,0 +1,195 @@
+[
+  {
+    "id": "crucible-of-legends",
+    "title": "Crucible of Legends",
+    "blurb": "The package's namesake — a legendary artifact.",
+    "card": {
+      "name": "Crucible of Legends",
+      "typeLine": "Legendary Artifact",
+      "manaCost": "{3}",
+      "abilities": {
+        "unstructuredAbilities": [
+          "Whenever a legendary creature you control dies, return it to your hand at the beginning of your next upkeep."
+        ]
+      },
+      "flavorText": "Every great story begins with fire.",
+      "artUrl": "art/crucible-art.webp",
+      "rarity": "mythic"
+    }
+  },
+  {
+    "id": "conduit-of-fire-and-ice",
+    "title": "Conduit of Fire and Ice",
+    "blurb": "Combined Nyx + Snow borders with a red/blue frame.",
+    "card": {
+      "name": "Conduit of Fire and Ice",
+      "typeLine": "Artifact",
+      "manaCost": "{2}{U/R}",
+      "abilities": {
+        "unstructuredAbilities": [
+          "Whenever you cast an instant or sorcery spell, choose one —",
+          "- Fire — Conduit of Fire and Ice deals 1 damage to each opponent.",
+          "- Ice — Scry 1."
+        ]
+      },
+      "artUrl": "art/conduit-art.webp",
+      "frameColor": [
+        "red",
+        "blue"
+      ],
+      "accentColor": [
+        "red",
+        "blue"
+      ],
+      "frameEffect": [
+        "nyx",
+        "snow"
+      ]
+    }
+  },
+  {
+    "id": "the-candy-striper",
+    "title": "The Candy Striper",
+    "blurb": "A multi-color striped border (red/white) across every element.",
+    "card": {
+      "name": "The Candy Striper",
+      "typeLine": "Legendary Creature — Nightmare Spirit",
+      "manaCost": "{2}{R}{W}",
+      "abilities": {
+        "unstructuredAbilities": [
+          "Haste, lifelink",
+          "Whenever the Candy Striper attacks, each opponent loses 1 life and you gain 1 life for each enchantment you control."
+        ]
+      },
+      "power": "3",
+      "toughness": "3",
+      "artUrl": "art/candy-striper-art.webp",
+      "frameColor": [
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white"
+      ],
+      "accentColor": [
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white"
+      ],
+      "nameLineColor": [
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white"
+      ],
+      "typeLineColor": [
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white"
+      ],
+      "ptBoxColor": [
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white",
+        "red",
+        "white"
+      ]
+    }
+  },
+  {
+    "id": "wine-dine",
+    "title": "Wine // Dine",
+    "blurb": "A split card (the `----` composite separator).",
+    "card": {
+      "name": "Wine",
+      "typeLine": "Instant",
+      "manaCost": "{1}{G}",
+      "abilities": {
+        "unstructuredAbilities": [
+          "Put a +1/+1 counter on each of up to two target creatures."
+        ]
+      },
+      "artUrl": "art/wine-art.webp",
+      "rarity": "uncommon",
+      "linkedCard": {
+        "name": "Dine",
+        "typeLine": "Instant",
+        "manaCost": "{3}{B}",
+        "abilities": {
+          "unstructuredAbilities": [
+            "Destroy target creature. Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")"
+          ]
+        },
+        "artUrl": "art/dine-art.webp"
+      }
+    }
+  },
+  {
+    "id": "sundering-of-the-iron-throne",
+    "title": "Sundering of the Iron Throne",
+    "blurb": "A Battle (Siege) that transforms into a legendary creature.",
+    "card": {
+      "name": "Sundering of the Iron Throne",
+      "typeLine": "Battle — Siege",
+      "manaCost": "{2}{R}{W}{B}",
+      "abilities": {
+        "unstructuredAbilities": [
+          "(As a Siege enters, choose an opponent to protect it. You and others can attack it. When it's defeated, exile it, then cast it transformed.)",
+          "When Sundering of the Iron Throne enters, create a 1/1 white Human Soldier creature token with vigilance, a 1/1 red Goblin Warrior creature token with haste, and a 1/1 black Human Rogue creature token with deathtouch."
+        ]
+      },
+      "battleDefense": "4",
+      "artUrl": "art/battle-front.webp",
+      "rarity": "rare",
+      "frameColor": [
+        "red",
+        "white",
+        "black"
+      ],
+      "linkedCard": {
+        "name": "Korvash of the Reclaimed Throne",
+        "typeLine": "Legendary Creature — Human Noble",
+        "abilities": {
+          "unstructuredAbilities": [
+            "Vigilance, deathtouch, lifelink",
+            "Whenever a creature you control deals combat damage to a player, that player loses 2 life and you gain 2 life."
+          ]
+        },
+        "flavorText": "One survivor. One crown. One throne, welded back together with blood and iron.",
+        "power": "4",
+        "toughness": "4",
+        "artUrl": "art/battle-back.webp",
+        "colorIndicator": [
+          "white",
+          "black",
+          "red"
+        ],
+        "frameColor": [
+          "red",
+          "white",
+          "black"
+        ]
+      }
+    }
+  }
+]

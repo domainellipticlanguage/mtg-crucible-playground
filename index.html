@@ -188,6 +188,29 @@
       .pg-placeholder {
         color: #777;
       }
+      .pg-download {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 12px;
+        padding: 10px 14px;
+        background: #1f1a10;
+        color: var(--gold);
+        border: 1px solid var(--gold-dim);
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 0.95em;
+        font-weight: 500;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+      .pg-download:hover {
+        background: #2a2212;
+        border-color: var(--gold);
+        color: var(--gold-bright);
+      }
       .pg-spinner {
         position: absolute;
         top: 12px;
@@ -427,8 +450,6 @@
       <div class="pg-loading">Loading the playground…</div>
     </div>
 
-    <!-- Example cards. Art lives in art/*.webp and thumbnails in thumbs/*.webp. Regenerate with build-examples.mjs. -->
-    <script type="application/json" id="examples-data">[{"id":"crucible-of-legends","title":"Crucible of Legends","blurb":"The package's namesake — a legendary artifact.","text":"Crucible of Legends {3}\nLegendary Artifact\nWhenever a legendary creature you control dies, return it to your hand at the beginning of your next upkeep.\nFlavor Text: Every great story begins with fire.\nRarity: Mythic Rare\nArt URL: art/crucible-art.webp"},{"id":"conduit-of-fire-and-ice","title":"Conduit of Fire and Ice","blurb":"Combined Nyx + Snow borders with a red/blue frame.","text":"Conduit of Fire and Ice {2}{U/R}\nArtifact\nWhenever you cast an instant or sorcery spell, choose one —\n- Fire — Conduit of Fire and Ice deals 1 damage to each opponent.\n- Ice — Scry 1.\nArt URL: art/conduit-art.webp\nFrame Effect: Nyx, Snow\nFrame Color: Red, Blue"},{"id":"the-candy-striper","title":"The Candy Striper","blurb":"A multi-color striped border (red/white) across every element.","text":"The Candy Striper {2}{R}{W}\nLegendary Creature — Nightmare Spirit\nHaste, lifelink\nWhenever the Candy Striper attacks, each opponent loses 1 life and you gain 1 life for each enchantment you control.\n3/3\nArt URL: art/candy-striper-art.webp\nFrame Color: Red, White, Red, White, Red, White, Red, and White\nAccent: Red, White, Red, White, Red, White, Red, and White\nName Line Color: Red, White, Red, White, Red, White, Red, and White\nType Line Color: Red, White, Red, White, Red, White, Red, and White\nPT Box Color: Red, White, Red, White, Red, White, Red, and White"},{"id":"wine-dine","title":"Wine // Dine","blurb":"A split card (the `----` composite separator).","text":"Wine {1}{G}\nInstant\nPut a +1/+1 counter on each of up to two target creatures.\nArt URL: art/wine-art.webp\nRarity: Uncommon\n----\nDine {3}{B}\nInstant\nDestroy target creature. Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nArt URL: art/dine-art.webp"},{"id":"sundering-of-the-iron-throne","title":"Sundering of the Iron Throne","blurb":"A Battle (Siege) that transforms into a legendary creature.","text":"Sundering of the Iron Throne {2}{R}{W}{B}\nBattle - Siege\n(As a Siege enters, choose an opponent to protect it. You and others can attack it. When it's defeated, exile it, then cast it transformed.)\nWhen Sundering of the Iron Throne enters, create a 1/1 white Human Soldier creature token with vigilance, a 1/1 red Goblin Warrior creature token with haste, and a 1/1 black Human Rogue creature token with deathtouch.\nDefense: 4\nRarity: Rare\nArt URL: art/battle-front.webp\nFrame Color: Red, White, and Black\n----\nKorvash of the Reclaimed Throne\nLegendary Creature — Human Noble\nColor Indicator: White, Black, and Red\nVigilance, deathtouch, lifelink\nWhenever a creature you control deals combat damage to a player, that player loses 2 life and you gain 2 life.\n4/4\nArt URL: art/battle-back.webp\nFlavor Text: One survivor. One crown. One throne, welded back together with blood and iron.\nFrame Color: Red, White, and Black"}]</script>
 
     <script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
     <script type="text/babel" data-type="module" data-presets="react">
@@ -441,10 +462,26 @@
       // Frame/symbol/font assets load from the package's built-in default base
       // (jsDelivr → GitHub repo, pinned to the imported version) — no override needed.
 
-      const EXAMPLES = JSON.parse(document.getElementById('examples-data').textContent);
+      // Example cards are loaded at runtime from examples.json (not embedded here).
       // Each example's art is a real file (art/foo.webp) and its thumbnail lives at
-      // thumbs/<id>.webp — both fetched same-origin, so nothing is embedded here.
+      // thumbs/<id>.webp — all fetched same-origin. Regenerate thumbs with
+      // `node regen-thumbnails.mjs` after editing examples.json.
       const thumbUrl = (id) => `thumbs/${id}.webp`;
+
+      // Card name -> a safe download filename stem.
+      const slug = (name) =>
+        (name || 'card').trim().toLowerCase().replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '') || 'card';
+
+      // Save an image URL to disk by clicking a transient download link. The URL is
+      // the same one the <img> shows, so this matches right-click → "Save image as".
+      function saveImage(url, filename) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
 
       /* ============================================================== *
        *  DSL <-> structured-form conversions (ported from del.com)      *
@@ -1112,17 +1149,16 @@
        * ============================================================== */
 
       const DEFAULT_ID = 'crucible-of-legends';
-      const initialText = (EXAMPLES.find((e) => e.id === DEFAULT_ID) ?? EXAMPLES[0]).text;
-      const initialCard = parseCard(initialText);
 
-      function Playground() {
-        // The parsed CardData object is the single source of truth — all three
-        // editors read from it and write back to it, and it's what we render. The
-        // plaintext/JSON editors keep their own text buffers so typing isn't
-        // reformatted mid-edit; those buffers are reseeded from `card` on entry.
+      function Playground({ examples }) {
+        const initialCard = (examples.find((e) => e.id === DEFAULT_ID) ?? examples[0]).card;
+        // The CardData object is the single source of truth — all three editors read
+        // from it and write back to it, and it's what we render. The plaintext/JSON
+        // editors keep their own text buffers so typing isn't reformatted mid-edit;
+        // those buffers are reseeded from `card` on entry.
         const [card, setCard] = useState(initialCard);
         const [mode, setMode] = useState('plaintext');
-        const [textDraft, setTextDraft] = useState(initialText);
+        const [textDraft, setTextDraft] = useState(() => formatCard(initialCard));
         const [jsonDraft, setJsonDraft] = useState('');
         const [jsonError, setJsonError] = useState(null);
         const [result, setResult] = useState(null);
@@ -1135,7 +1171,7 @@
           const id = setTimeout(async () => {
             setRendering(true);
             try {
-              const d = await renderDisplay(card, { quality: 'medium', format: 'webp' });
+              const d = await renderDisplay(card, { quality: 'medium', format: 'png' });
               if (seq === seqRef.current) {
                 setResult(d);
                 setRendering(false);
@@ -1180,17 +1216,20 @@
         }
 
         function loadExample(ex) {
-          let next;
-          try {
-            next = parseCard(ex.text);
-          } catch {
-            return;
-          }
-          setCard(next);
-          setTextDraft(ex.text);
-          setJsonDraft(JSON.stringify(next, null, 2));
+          setCard(ex.card);
+          setTextDraft(formatCard(ex.card));
+          setJsonDraft(JSON.stringify(ex.card, null, 2));
           setJsonError(null);
           setAdvancedKey((k) => k + 1);
+        }
+
+        // Save the rendered card exactly as shown (the medium PNG behind the preview),
+        // plus the back face for two-image double-faced cards.
+        function downloadCard() {
+          if (!result?.frontFaceImageUrl) return;
+          const base = slug(result.name);
+          saveImage(result.frontFaceImageUrl, `${base}.png`);
+          if (result.backFaceImageUrl) saveImage(result.backFaceImageUrl, `${base}-back.png`);
         }
 
         return (
@@ -1239,15 +1278,23 @@
                   )}
                   {rendering && result?.frontFaceImageUrl && <div className="pg-spinner" aria-hidden="true" />}
                 </div>
+                {result?.frontFaceImageUrl && (
+                  <button type="button" className="pg-download" onClick={downloadCard}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 4v12M6 10l6 6 6-6" />
+                      <path d="M4 20h16" />
+                    </svg>
+                    Download PNG
+                  </button>
+                )}
                 {result?.error && <div className="pg-error">Render error: {result.error}</div>}
               </div>
             </div>
 
             <div className="pg-examples">
-              <h3>Examples — advanced frames</h3>
-              <p className="pg-examples-hint">Click a card to load it into the editor.</p>
+              <h3>Examples</h3>
               <div className="pg-gallery">
-                {EXAMPLES.map((ex) => (
+                {examples.map((ex) => (
                   <ExampleThumb key={ex.id} ex={ex} onClick={() => loadExample(ex)} />
                 ))}
               </div>
@@ -1256,7 +1303,7 @@
         );
       }
 
-      function App() {
+      function App({ examples }) {
         return (
           <div className="pg-page">
             <header className="pg-header">
@@ -1268,14 +1315,31 @@
                   <a href="https://www.npmjs.com/package/mtg-crucible" target="_blank" rel="noopener">mtg-crucible</a> npm package.
                   Edit with the structured UI, the plaintext format, or raw JSON.
                 </p>
+                <br/>
+                <p>
+                  Crucible supports most layouts (modal DFC, Strixhaven prepare, etc.) and advanced styling options (hybrid frames with more than 2 colors, etc.).
+                </p>
               </div>
             </header>
-            <Playground />
+            <Playground examples={examples} />
           </div>
         );
       }
 
-      createRoot(document.getElementById('root')).render(<App />);
+      // Load the example cards, then mount. Keeping them in examples.json (rather
+      // than embedded) means editing a card is just a JSON edit + a thumbnail rebuild.
+      const root = createRoot(document.getElementById('root'));
+      fetch('examples.json')
+        .then((r) => {
+          if (!r.ok) throw new Error(`examples.json: HTTP ${r.status}`);
+          return r.json();
+        })
+        .then((examples) => root.render(<App examples={examples} />))
+        .catch((e) => {
+          root.render(
+            <div className="pg-loading">Couldn't load examples.json — {String(e.message || e)}</div>
+          );
+        });
     </script>
   </body>
 </html>
