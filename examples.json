@@ -61,10 +61,10 @@
           "When Brindlewyrm enters, creatures you control get +1/+0 and gain haste until end of turn."
         ]
       },
-      "flavorText": "Thirteen old scars stripe its hide; fifty cold stars crown its wings.",
       "power": "4",
       "toughness": "4",
       "artUrl": "art/dragon-art.webp",
+      "rarity": "uncommon",
       "frameColor": [
         "red",
         "white",
@@ -97,6 +97,9 @@
       ],
       "ptBoxColor": [
         "red",
+        "red",
+        "white",
+        "white",
         "white"
       ],
       "linkedCard": {
