@@ -16,7 +16,7 @@ Open `index.html` in a modern browser. Because it loads ES modules from a CDN,
 serve it over HTTP rather than `file://`:
 
 ```bash
-python3 -m http.server 8000
+npm run dev   # alias for: python3 -m http.server 8000
 # then open http://localhost:8000/index.html
 ```
 
@@ -82,8 +82,8 @@ After editing `examples.json`, rebuild the gallery thumbnails:
 npm run thumbnails   # alias for: node regen-thumbnails.mjs
 ```
 
-> The `package.json` only holds dev-time helper scripts (`thumbnails`, and
-> `serve` for the local web server). It has **no dependencies** — there's
+> The `package.json` only holds dev-time helper scripts (`dev` for the local
+> static web server, and `thumbnails`). It has **no dependencies** — there's
 > nothing to `npm install`, and the served page never touches it. The page is
 > still pure static HTML loading everything from CDNs at runtime.
 

@@ -5,7 +5,7 @@
   "description": "Static page that renders MTG cards in-browser via mtg-crucible. The page itself needs no build — this file only holds dev-time helper scripts.",
   "type": "module",
   "scripts": {
-    "thumbnails": "node regen-thumbnails.mjs",
-    "serve": "python3 -m http.server 8000"
+    "dev": "python3 -m http.server 8000",
+    "thumbnails": "node regen-thumbnails.mjs"
   }
 }
