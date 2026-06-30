@@ -48,22 +48,23 @@
     }
   },
   {
-    "id": "the-candy-striper",
-    "title": "The Candy Striper",
-    "blurb": "A multi-color striped border (red/white) across every element.",
+    "id": "flag-dragon",
+    "title": "Brindlewyrm",
+    "blurb": "A striped red/white dragon with an Omen back face — multi-color frame striping on a double-faced card.",
     "card": {
-      "name": "The Candy Striper",
-      "typeLine": "Legendary Creature — Nightmare Spirit",
-      "manaCost": "{2}{R}{W}",
+      "name": "Brindlewyrm",
+      "typeLine": "Creature — Dragon",
+      "manaCost": "{3}{R}{W}",
       "abilities": {
         "unstructuredAbilities": [
-          "Haste, lifelink",
-          "Whenever the Candy Striper attacks, each opponent loses 1 life and you gain 1 life for each enchantment you control."
+          "Flying, vigilance",
+          "When Brindlewyrm enters, creatures you control get +1/+0 and gain haste until end of turn."
         ]
       },
-      "power": "3",
-      "toughness": "3",
-      "artUrl": "art/candy-striper-art.webp",
+      "flavorText": "Thirteen old scars stripe its hide; fifty cold stars crown its wings.",
+      "power": "4",
+      "toughness": "4",
+      "artUrl": "art/dragon-art.webp",
       "frameColor": [
         "red",
         "white",
@@ -72,7 +73,12 @@
         "red",
         "white",
         "red",
-        "white"
+        "white",
+        "red",
+        "white",
+        "red",
+        "white",
+        "red"
       ],
       "accentColor": [
         "red",
@@ -82,38 +88,28 @@
         "red",
         "white",
         "red",
-        "white"
-      ],
-      "nameLineColor": [
-        "red",
         "white",
         "red",
         "white",
         "red",
         "white",
-        "red",
-        "white"
-      ],
-      "typeLineColor": [
-        "red",
-        "white",
-        "red",
-        "white",
-        "red",
-        "white",
-        "red",
-        "white"
+        "red"
       ],
       "ptBoxColor": [
         "red",
-        "white",
-        "red",
-        "white",
-        "red",
-        "white",
-        "red",
         "white"
-      ]
+      ],
+      "linkedCard": {
+        "name": "Asterism",
+        "typeLine": "Instant — Omen",
+        "manaCost": "{1}{U}",
+        "abilities": {
+          "unstructuredAbilities": [
+            "Scry 2, then draw a card.",
+            "(Cast this from your hand for {1}{U}. Shuffle it into your library as it resolves.)"
+          ]
+        }
+      }
     }
   },
   {
