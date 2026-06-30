@@ -79,8 +79,13 @@ cards download both faces.
 After editing `examples.json`, rebuild the gallery thumbnails:
 
 ```bash
-node regen-thumbnails.mjs
+npm run thumbnails   # alias for: node regen-thumbnails.mjs
 ```
+
+> The `package.json` only holds dev-time helper scripts (`thumbnails`, and
+> `serve` for the local web server). It has **no dependencies** — there's
+> nothing to `npm install`, and the served page never touches it. The page is
+> still pure static HTML loading everything from CDNs at runtime.
 
 It renders each card's front face with the Node renderer and writes a resized
 `thumbs/<id>.webp`. It resolves the renderer from a local `mtg-crucible` install
