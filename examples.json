@@ -50,7 +50,7 @@
   {
     "id": "flag-dragon",
     "title": "Brindlewyrm",
-    "blurb": "A striped red/white dragon with an Omen back face — multi-color frame striping on a double-faced card.",
+    "blurb": "Combine multiple frames to create a striping effect.",
     "card": {
       "name": "Brindlewyrm",
       "typeLine": "Creature — Dragon",
@@ -118,7 +118,7 @@
   {
     "id": "wine-dine",
     "title": "Wine // Dine",
-    "blurb": "A split card (the `----` composite separator).",
+    "blurb": "A split card.",
     "card": {
       "name": "Wine",
       "typeLine": "Instant",
@@ -146,7 +146,7 @@
   {
     "id": "sundering-of-the-iron-throne",
     "title": "Sundering of the Iron Throne",
-    "blurb": "A Battle (Siege) that transforms into a legendary creature.",
+    "blurb": "A Battle with 3 accent colors",
     "card": {
       "name": "Sundering of the Iron Throne",
       "typeLine": "Battle — Siege",
