@@ -1,5 +1,7 @@
 # MTG Crucible Playground
 
+**Live at [domainellipticlanguage.com/project/mtg-crucible-playground](https://domainellipticlanguage.com/project/mtg-crucible-playground/).**
+
 A small static page (`index.html`, the example cards in `examples.json`, their art
 in `art/`, and gallery thumbnails in `thumbs/`) that renders custom Magic: The
 Gathering cards entirely in your browser, using the
